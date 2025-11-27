@@ -2,7 +2,7 @@
 
 <div align="center">
 
-![ZFlix Logo](github-pic/screenshot-1.png)
+![ZFlix Animation](github-pic/Animação2.gif)
 
 **Um player IPTV web moderno, simples e totalmente open source**
 
