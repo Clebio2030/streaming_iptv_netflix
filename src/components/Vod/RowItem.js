@@ -35,13 +35,14 @@ border-radius: .5rem;
 position: relative;
 
 line-height: calc(15vw * 1.5);
-transition: box-shadow .3s ease;
+transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow .3s ease;
 text-decoration: none;
 
 &:hover, &:focus {
     box-shadow: rgb(255 0 0 / 75%) 0px 3px 10px;
     outline-width: 0;
-
+    transform: scale(1.05);
+    z-index: 2;
 }
 `
 

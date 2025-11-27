@@ -23,7 +23,7 @@ export async function getVodTmdbData(name, existingTmdb){
           let imageVod = "";
           let coverBig = "", durationSecs = 0, duration = "", rating10 = 0;
           let youtubeTrailer = "", releaseDate = "";
-          let director = "", actors = "", cast = "", description = "", plot = "", age = "";
+          let director = "", actors = [], cast = "", description = "", plot = "", age = "";
           let country = "", genre = "", backdropPath = "", status = "Released", runtime = 0;
     
           if(tmdb.title)
@@ -54,7 +54,10 @@ export async function getVodTmdbData(name, existingTmdb){
           }
           if(tmdb.credits && tmdb.credits.cast){
              cast = tmdb.credits.cast.map(x=>x.name).join(', ');
-             actors = cast;
+             actors = tmdb.credits.cast.map(x => ({
+                name: x.name,
+                profile_path: x.profile_path ? `https://image.tmdb.org/t/p/w185${x.profile_path}` : null
+             }));
           }
           if(tmdb.credits && tmdb.credits.crew){
              let crew = tmdb.credits.crew.filter(x=> x.job === "Director");
@@ -112,8 +115,13 @@ export async function getSeriesTmdbData(name, streams, existingTmdb) {
             info.name = tmdb.name;
          if (tmdb.poster_path)
             info.cover = `https://image.tmdb.org/t/p/original${tmdb.poster_path}`;
-         if (tmdb.credits && tmdb.credits.cast)
+         if (tmdb.credits && tmdb.credits.cast) {
             info.cast = tmdb.credits.cast.map(x => x.name).join(', ');
+            info.actors = tmdb.credits.cast.map(x => ({
+                name: x.name,
+                profile_path: x.profile_path ? `https://image.tmdb.org/t/p/w185${x.profile_path}` : null
+             }));
+         }
          if (tmdb.created_by)
             info.director = tmdb.created_by.map(x => x.name).join(', ');
          if (tmdb.genres)

@@ -3,6 +3,7 @@ import Cookies from 'js-cookie'
 import qs from "qs"
 
 let dns = null;
+let originalDns = null; // Store original DNS before any conversion
 let proxyRequired = window.cors;
 let isIptveditor = null;
 
@@ -56,10 +57,19 @@ export async function post(url, params = {}, local, useProxy) {
 export function setDns(data) {
     if (!data)
         return;
+    
+    // Store original DNS before any modification
+    originalDns = data;
+    if (originalDns && originalDns[originalDns.length - 1] !== "/")
+        originalDns += "/";
+    
+    // Only convert HTTPS to HTTP if we're on HTTP site (downgrade for compatibility)
     if (window.location.protocol !== 'https:' && data.includes("https"))
         data = data.replace("https", "http");
-    else if (window.location.protocol === 'https:' && !data.includes("https"))
+    else if (window.location.protocol === 'https:' && !data.includes("https")) {
+        // Convert HTTP to HTTPS for API calls (login) to avoid Mixed Content
         data = data.replace("http", "https");
+    }
 
     isIptveditor = !!data.match(/iptveditor\.com|xtream-ie|opop\.pro|localhost|192\.168\.178\.71\:3100/)
 
@@ -72,8 +82,13 @@ export function setDns(data) {
             data += "/";
     }
 
+    console.log('Setting DNS to:', data, '(original:', originalDns, ')');
     dns = data;
     Cookies.set("dns", data, { expires: 365 })
+}
+
+export function getOriginalDns() {
+    return originalDns;
 }
 
 export function getDns() {

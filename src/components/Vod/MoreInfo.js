@@ -132,17 +132,54 @@ transition: all .3s ease;
 const CloseBtn = styled.i`
 position: absolute;
 top: 1vh;
-right: 2rem;
+right: 1rem;
 color: white;
 cursor: pointer;
 z-index:100;
-font-size: x-large;
+font-size: 2.5rem;
 text-align: right;
 z-index:1000000;
 
 background-color: rgb(0 0 0 / 75%);
 border-radius: 50%;
-padding: 0.05rem;
+padding: 0.5rem;
+width: 3.5rem;
+height: 3.5rem;
+display: flex;
+align-items: center;
+justify-content: center;
+transition: all 0.2s ease-in-out;
+
+&:hover {
+    transform: scale(1.1);
+    background-color: rgb(0 0 0 / 90%);
+}
+`
+
+const ActorContainer = styled.div`
+display: flex;
+overflow-x: auto;
+padding: 0.5rem 0;
+`
+
+const ActorCard = styled.div`
+flex: 0 0 auto;
+width: 80px;
+margin-right: 10px;
+text-align: center;
+`
+
+const ActorImage = styled.img`
+width: 60px;
+height: 60px;
+border-radius: 50%;
+object-fit: cover;
+margin-bottom: 5px;
+`
+
+const ActorName = styled.div`
+font-size: 0.7rem;
+color: #ccc;
 `
 
 const MoreInfo = ({style}) => {
@@ -159,7 +196,7 @@ const MoreInfo = ({style}) => {
     const [youtubeId, setYoutubeId] = useState(null)
     const [backdropPath, setBackdropPath] = useState(null)
     const [Genres, setGenres] = useState("")
-    const [Actor, setActor] = useState("")
+    const [Actor, setActor] = useState(null)
     const [Year, setYear] = useState("")
     const [seasons, setSeasons] = useState({})
     const [favorite, setFavorite] = useState(null)
@@ -220,9 +257,9 @@ const MoreInfo = ({style}) => {
     
 
     return (
-        <Container style={style}>
-            <Box>
-                {!window.gSTB && (<CloseBtn className="fas fa-times-circle" onClick={()=> history.goBack()}></CloseBtn>)}
+        <Container style={style} onClick={() => history.goBack()}>
+            <Box onClick={(e) => e.stopPropagation()}>
+                {!window.gSTB && (<CloseBtn className="fas fa-times" onClick={()=> history.goBack()}></CloseBtn>)}
                 {(youtubeId) ?
                 ( <Header>
                     {youtubeId && (<iframe frameBorder="0" height="100%" width="100%" title="youtube-pop"
@@ -249,17 +286,24 @@ const MoreInfo = ({style}) => {
                             <DescriptionDiv style={expandDescription ? {"-webkit-line-clamp": "unset"} : {}} onClick={()=>setExpandDescription(!expandDescription)}>
                                 {Description}
                             </DescriptionDiv>
+                            <br/>
+                            <div className="btn-group btn-block mb-2" role="group" style={{display: 'flex', justifyContent: 'flex-start', gap: '10px'}}>
+                                <ButtonSecond type="button" className="btn" style={{backgroundColor:"#F5C518", color:"black !important", borderColor:"#F5C518", flex: "0 0 auto", padding: ".4rem 1rem"}} href={`https://www.imdb.com/find?q=${encodeURIComponent(Name)}`} target="_blank">
+                                    <i className="fab fa-imdb mr-1" style={{color: "black"}}></i>
+                                    IMDb
+                                </ButtonSecond>
+                                <ButtonSecond type="button" className="btn" style={{backgroundColor:"#000", borderColor:"#000", flex: "0 0 auto", padding: ".4rem 1rem"}} href={`https://www.justwatch.com/br/busca?q=${encodeURIComponent(Name)}`} target="_blank">
+                                    <img src="https://www.justwatch.com/appassets/img/logo/JustWatch-logo-large.png" alt="JustWatch" style={{height: "1rem", marginRight: "0.5rem"}}/>
+                                    JustWatch
+                                </ButtonSecond>
+                            </div>
                             
                         </div>
                         <div className="col-4">
-                            {Actor &&
-                            ([<TitleInfo>Cast: </TitleInfo>,
-                            <TitleData>{Actor}</TitleData>,
-                            <br/>,
-                            ])}
+                            {/* Removed direct cast integration as per request */}
 
                             {Genres &&
-                            ([<TitleInfo>Genres: </TitleInfo>,
+                            ([<TitleInfo>Gêneros: </TitleInfo>,
                             <TitleData>{Genres}</TitleData>,
                             <br/>,
                             ])}
@@ -273,12 +317,12 @@ const MoreInfo = ({style}) => {
                                     search: window.location.search,
                                     }}>
                                     <i className="fas fa-play mr-1"></i>
-                                    Play
+                                    Assistir
                                 </ButtonMain>
                             )}
                             <ButtonFavorite type="button" className="btn btn-warning btn-block mb-2 mt-1 btn-info-1" onClick={setFavoriteGlob} >
                                 <i className={`${favorite !== false ? "fas fa-star" : "far fa-star"} mr-1`}></i>
-                                {favorite !== false ? "Remove from " : "Add to "} favorites
+                                {favorite !== false ? "Remover dos " : "Adicionar aos "} favoritos
                             </ButtonFavorite>
                             <div className="btn-group btn-block" role="group">
                                 {youtubeId && (
@@ -289,7 +333,7 @@ const MoreInfo = ({style}) => {
                                 {url ? (
                                     <ButtonSecond type="button" className={`btn btn-secondary btn-info-${!youtubeId ? 2 : 3}`} data-id={!youtubeId ? 2 : 3} href={url} target="_blank">
                                         <i className={`fas fa-download ${!youtubeId && ("mr-1")}`}></i>
-                                        {!youtubeId && ("Download")}
+                                        {!youtubeId && ("Baixar")}
                                     </ButtonSecond>
                                 )
                                 :

@@ -16,10 +16,12 @@ opacity: 0;
 
 const Box = styled.form`
 position: relative;
-width: 50% ;
-left: 25% ;
-top: 50% ;
+width: 100% ;
+left: 0 ;
+top: 0 ;
 display:flex;
+padding: 1rem;
+background-color: rgba(0,0,0,0.8);
 `
 
 const Input = styled.input`
@@ -79,7 +81,8 @@ const Search = () => {
 
     const handleSubmit = (evt) => {
         evt.preventDefault();
-        alert(`Submitting Name ${searchValue}`)
+        // alert(`Submitting Name ${searchValue}`)
+        close(evt);
     }
   
 
@@ -113,9 +116,10 @@ const Search = () => {
                     < Input className = "form-control"
                     type = "text"
                     spellCheck = {false}
-                    placeholder = "Search stream..."
+                    placeholder = "Buscar..."
                     onChange = {(e) => setSearchValue(e.target.value)}
                     value = {searchValue}
+                    autoFocus
                     />
                     <SearchButton value="1" type="submit" className="btn" onClick={close}>
                         <i className="fa fa-search"></i>

@@ -1,0 +1,16 @@
+{
+  "files": {
+    "main.css": "/static/css/main.d3423c80.chunk.css",
+    "main.js": "/static/js/main.3674e2f3.chunk.js",
+    "runtime-main.js": "/static/js/runtime-main.dbd66a79.js",
+    "static/js/2.62a55794.chunk.js": "/static/js/2.62a55794.chunk.js",
+    "index.html": "/index.html",
+    "static/js/2.62a55794.chunk.js.LICENSE.txt": "/static/js/2.62a55794.chunk.js.LICENSE.txt"
+  },
+  "entrypoints": [
+    "static/js/runtime-main.dbd66a79.js",
+    "static/js/2.62a55794.chunk.js",
+    "static/css/main.d3423c80.chunk.css",
+    "static/js/main.3674e2f3.chunk.js"
+  ]
+}

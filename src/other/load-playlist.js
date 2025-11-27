@@ -14,12 +14,17 @@ export async function loadGroup(mode) {
 }
 
 export async function loadPlaylist(mode, group) {
-    const result = await axios.post("player_api.php", {
+    let params = {
         username: getInfo().username,
         password: getInfo().password,
-        action: getAddress(mode, false),
-        category_id: isNaN(group) ? "*" : group
-    }).then(res => res.data).catch(err => [])
+        action: getAddress(mode, false)
+    }
+
+    if(!isNaN(group)){
+        params.category_id = group
+    }
+
+    const result = await axios.post("player_api.php", params).then(res => res.data).catch(err => [])
     if (mode === "live" && !isNaN(group) && axios.getIsIptveditor() === true) {
         await downloadEpgDataFromCategories(result)
     }

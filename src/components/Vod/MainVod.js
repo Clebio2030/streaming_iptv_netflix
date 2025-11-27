@@ -27,6 +27,7 @@ import DB from "../../other/local-db"
 import {
     Loading,
   } from '../../other/Player-github/style';
+import Fuse from 'fuse.js'
 
 const Container = styled.div`
 height: 100vh;
@@ -106,18 +107,48 @@ const MainVod = () => {
             setRandomMovie({...searchRandomMovie((isNaN(category) && category === undefined) ? playlist : playlist.filter(x=> x.category_id === category))})
     },[category])
 
+    const [exactMatches, setExactMatches] = useState([]);
+    const [similarMatches, setSimilarMatches] = useState([]);
+
     useEffect(() => {
         if(!searchText){
             setPlaylistState(streamList)
+            setExactMatches([]);
+            setSimilarMatches([]);
             setShowPopup(0)
             return;
         }
-        const searched = searchText ? streamList.filter(x => x.name.toLowerCase().includes(searchText.toLowerCase())) : streamList
-        if (searched.length === 0) {
+        
+        const lowerSearch = searchText.toLowerCase();
+        
+        // Exact matches (simple includes)
+        const exact = streamList.filter(x => x.name.toLowerCase().includes(lowerSearch));
+        
+        // Fuse for fuzzy/similar matches
+        const fuse = new Fuse(streamList, {
+            keys: ['name'],
+            threshold: 0.4,
+            minMatchCharLength: 3,
+            shouldSort: true,
+            ignoreLocation: true
+        });
+        
+        const result = fuse.search(searchText);
+        // Filter out items that are already in exact matches to avoid duplicates
+        // Using Set for faster lookup if list is large, but filter is okay for medium lists.
+        const exactIds = new Set(exact.map(e => e.stream_id || e.series_id));
+        const similar = result.map(r => r.item).filter(item => !exactIds.has(item.stream_id || item.series_id));
+
+        setExactMatches(exact);
+        setSimilarMatches(similar);
+
+        if (exact.length === 0 && similar.length === 0) {
             setPlaylistState(streamList)
             setShowPopup(1)
-        }else setPlaylistState(searched)
-    }, [searchText]);
+        } else {
+            setPlaylistState([...exact, ...similar]);
+        }
+    }, [searchText, streamList]); // Added streamList dependency
 
     useEffect(() => {
         const f = async()=> {
@@ -140,12 +171,20 @@ const MainVod = () => {
                         history.replace("/")
                         return;
                     }
-                    gps.unshift({category_id:"fav", favorite:1, category_name: "Only favorites"},{category_id:"toend", history: 1, category_name:"Continue to watch"})
+                    gps.unshift({category_id:"fav", favorite:1, category_name: "Apenas Favoritos"},{category_id:"toend", history: 1, category_name:"Continuar assistindo"})
                     dispatch(setGroupList(gps || []));
                     cat = gps
                 })               
             }
             await loadPlaylist(playingMode, category || "ALL").then(chs => {
+                if((!chs || chs.length === 0) && (!category || category === "ALL")){
+                    const target = cat.find(c => !isNaN(c.category_id));
+                    if (target) {
+                        history.replace(`/${playingMode}/category/${target.category_id}/`);
+                        return;
+                    }
+                }
+
                 if(category && isNaN(category)){
                     chs = chs.filter(s=> {
                         const f = DB.findOne(playingMode, playingMode === "series" ? s.series_id : s.stream_id, category === "fav")
@@ -180,7 +219,7 @@ const MainVod = () => {
                 stream_icon={randomMovie.stream_icon || randomMovie.cover}
                 style={style}
                 existingTmdb={randomMovie.tmdb}
-                title= {category && (isNaN(category) ? "Continue to watch" : categories.find(x=> parseInt(x.category_id) === parseInt(category)).category_name)}
+                title= {category && (isNaN(category) ? "Continuar assistindo" : categories.find(x=> parseInt(x.category_id) === parseInt(category)).category_name)}
                 />
                 :
                 <div></div>
@@ -245,8 +284,46 @@ const MainVod = () => {
         }
     }
 
-    const getOtherCategoryName = (cat) => cat === "fav" ? "Only favorites" : "Continue to watch"
+    const getOtherCategoryName = (cat) => cat === "fav" ? "Apenas Favoritos" : "Continuar assistindo"
 
+
+    // Search results view component
+    const SearchResultsView = () => (
+        <div style={{height: "calc(100vh - 3.5rem)", overflowY: "auto", paddingTop: "2rem"}}>
+            {exactMatches.length > 0 && (
+                <GroupRow 
+                    key="exact-matches"
+                    category_id="search-exact" 
+                    name="Correspondência exata" 
+                    isSeries={playingMode==="series"} 
+                    playlist={exactMatches}
+                    style={{paddingLeft: "1.8rem", textDecoration: "none"}}
+                />
+            )}
+            {similarMatches.length > 0 && (
+                <GroupRow 
+                    key="similar-matches"
+                    category_id="search-similar" 
+                    name="Correspondências semelhantes" 
+                    isSeries={playingMode==="series"} 
+                    playlist={similarMatches}
+                    style={{paddingLeft: "1.8rem", textDecoration: "none"}}
+                />
+            )}
+            {exactMatches.length === 0 && similarMatches.length === 0 && searchText && (
+                <div style={{
+                    display: "flex", 
+                    justifyContent: "center", 
+                    alignItems: "center", 
+                    height: "50vh", 
+                    color: "white",
+                    fontSize: "1.2rem"
+                }}>
+                    Nenhum resultado encontrado
+                </div>
+            )}
+        </div>
+    );
 
     return (
         <div>
@@ -262,8 +339,10 @@ const MainVod = () => {
                 </Spin>)}
                 <Container style={{...blurBackground, overflowY:"hidden"}}>
                     <GroupRowContainer style={{paddingLeft: "0rem", paddingTop:0}}>
-                    {refresh !== 0 &&
-                    (allItems && playlist.length>0 ?
+                    {refresh !== 0 && searchText ? (
+                        <SearchResultsView />
+                    ) : refresh !== 0 && (
+                    allItems && playlist.length>0 ?
                         <List
                         refresh={refresh}
                           height={convertVhToPixels("100vh") - convertRemToPixels(3.5)}
@@ -302,7 +381,7 @@ const MainVod = () => {
                     )}
                     </GroupRowContainer>             
                 </Container>
-                {showPopup && <Popup title={`No stream found with '${searchText}'`} description={"Search will be resetted."} icon={"fas fa-search"}  onclick={()=>{
+                {showPopup && <Popup title={`Nenhum resultado para '${searchText}'`} description={"A busca será reiniciada."} icon={"fas fa-search"}  onclick={()=>{
                   setShowPopup(0);
                   history.replace(location.pathname.split("?")[0])
                 }}/>}

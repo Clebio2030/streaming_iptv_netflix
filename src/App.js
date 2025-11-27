@@ -28,9 +28,11 @@ function App() {
   setInterval(() => dispatch(setTimer5()), 5000);
 
   if(window.location.protocol !== 'https:' && window.https===true)
-    window.location = window.location.href.replace("http","https");
+    //window.location = window.location.href.replace("http","https");
+    console.log("Protocol check skipped");
   else if(window.location.protocol === 'https:'  && window.https===false)
-    window.location = window.location.href.replace("https","http");
+    //window.location = window.location.href.replace("https","http");
+    console.log("Protocol check skipped");
 
   let url = window.location.hash.replace("#","");
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
+import Hls from 'hls.js';
 import {
   FaUndoAlt,
   FaPlay,
@@ -281,7 +282,35 @@ export default function ReactNetflixPlayer({
     if (onErrorVideo) {
       onErrorVideo();
     }
-    setError('Something went wrong playing this video');
+    if (videoComponent.current && videoComponent.current.error) {
+        const error = videoComponent.current.error;
+        console.error("Video Error Details:", error);
+        console.error("Video SRC:", src);
+        
+        let errorMessage = 'Erro ao reproduzir o vídeo';
+        if (error.code === 4) {
+            // Check for Mixed Content issue
+            if (window.location.protocol === 'https:' && src.startsWith('http:')) {
+                errorMessage = 'Problema de Mixed Content detectado. Ative o CORS no config.js (window.cors = true) para usar o proxy.';
+                console.error('Mixed Content Error: HTTPS page trying to load HTTP video. Please set window.cors = true in config.js');
+            } else {
+                errorMessage = 'Formato de vídeo não suportado ou problema de acesso. O servidor pode estar bloqueando a requisição.';
+            }
+        } else if (error.code === 2) {
+            errorMessage = 'Erro de rede ao carregar o vídeo. Verifique sua conexão ou se o servidor está acessível.';
+        } else if (error.code === 3) {
+            errorMessage = 'Erro ao decodificar o vídeo. O arquivo pode estar corrompido.';
+        }
+        
+        // Log additional error information for debugging
+        if (error.message) {
+            console.error("Error message:", error.message);
+        }
+        
+        setError(errorMessage);
+    } else {
+        setError('Erro desconhecido ao reproduzir o vídeo');
+    }
   };
 
   const setMuttedAction = value => {
@@ -473,6 +502,7 @@ export default function ReactNetflixPlayer({
   }, [pip])
 
   useEffect(() => {
+    let hls;
     if (src) {
       videoComponent.current.currentTime = startPosition;
       progressBar.current && (progressBar.current.value = 0);
@@ -486,7 +516,62 @@ export default function ReactNetflixPlayer({
         start: 0,
         end: 0,
       });
-      setPlaying(true);
+      
+      const video = videoComponent.current;
+      if (Hls.isSupported() && src.includes('.m3u8')) {
+        hls = new Hls({
+          xhrSetup: function (xhr, url) {
+            // Configure headers to avoid antivirus blocking
+            xhr.setRequestHeader('User-Agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36');
+            xhr.setRequestHeader('Referer', window.location.origin);
+            xhr.setRequestHeader('Accept', '*/*');
+            xhr.setRequestHeader('Accept-Language', 'pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7');
+            xhr.withCredentials = false;
+          }
+        });
+        hls.loadSource(src);
+        hls.attachMedia(video);
+        hls.on(Hls.Events.MANIFEST_PARSED, function() {
+          video.play();
+          setPlaying(true);
+        });
+        hls.on(Hls.Events.ERROR, function (event, data) {
+            if (data.fatal) {
+              switch (data.type) {
+                case Hls.ErrorTypes.NETWORK_ERROR:
+                  console.log("fatal network error encountered, try to recover");
+                  hls.startLoad();
+                  break;
+                case Hls.ErrorTypes.MEDIA_ERROR:
+                  console.log("fatal media error encountered, try to recover");
+                  hls.recoverMediaError();
+                  break;
+                default:
+                  hls.destroy();
+                  break;
+              }
+            }
+          });
+      } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+        video.src = src;
+        video.addEventListener('loadedmetadata', function() {
+          video.play();
+          setPlaying(true);
+        });
+      } else {
+        video.src = src; // Ensure src is set for non-HLS too (it was missing or implicit in original if logic?)
+        // Original code relied on <video src={src}> in render but this effect runs on [src] change.
+        // The video element has src={src} prop so it should update automatically. 
+        // BUT hls attachMedia takes over.
+        // If not HLS and not native HLS, react prop update handles it.
+        setPlaying(true);
+      }
+    }
+    
+    return () => {
+        if(hls) {
+            hls.destroy();
+        }
     }
   }, [src]);
 
@@ -599,6 +684,8 @@ export default function ReactNetflixPlayer({
         ref={videoComponent}
         src={src}
         controls={false}
+        preload="metadata"
+        // crossOrigin="anonymous"
         onCanPlay={() => startVideo()}
         onTimeUpdate={timeUpdate}
         onError={erroVideo}

@@ -1,11 +1,31 @@
 import {getInfo} from "./user_info"
-import {getDns, getIsIptveditor} from "./axios"
+import {getDns, getOriginalDns, getIsIptveditor} from "./axios"
 
-export function generateUrl (type, id, extension){
-    const dns = getIsIptveditor()===true ? process.env.REACT_APP_IPTVEDITOR_API : getDns();
+export function generateUrl (type, id, extension, forceProxy = false){
+    // For video URLs, use original DNS (HTTP) instead of converted DNS (HTTPS)
+    // This prevents trying to use HTTPS on servers that don't support it
+    const originalDns = getOriginalDns();
+    let dns = getIsIptveditor()===true ? process.env.REACT_APP_IPTVEDITOR_API : (originalDns || getDns());
+    
     const user = getInfo().username;
     const pass = getInfo().password;
-    return `${dns}${type}/${user}/${pass}/${id}.${ getIsIptveditor()===true ? "mp4" : extension}`
+    
+    let url = `${dns}${type}/${user}/${pass}/${id}.${ getIsIptveditor()===true ? "mp4" : extension}`;
+    
+    console.log('Generated video URL:', url, '(using original DNS)');
+    
+    // IMPORTANT: Browsers allow HTTP video in HTTPS pages (passive mixed content)
+    // Only use proxy if CORS is explicitly enabled or forced
+    // Mixed Content for videos is allowed by default in modern browsers
+    
+    if (window.cors || forceProxy) {
+        console.log('Using proxy for URL:', url, 'Reason:', window.cors ? 'CORS enabled' : 'Force proxy');
+        return `${window.location.origin}/proxy.php?url=${encodeURIComponent(url)}`;
+    }
+    
+    // Use direct URL - browsers allow HTTP video in HTTPS pages
+    console.log('Using direct URL (passive mixed content allowed for videos):', url);
+    return url;
 }
 
 export function convertTsToM3u8(ip) {

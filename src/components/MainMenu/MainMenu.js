@@ -82,10 +82,10 @@ const MainMenu = () => {
             <Box className="nav">
 	        	<div className="nav__content">
 	        		<ul tabIndex={0} className="nav__list" onKeyDown={moveFocus} >
-						<li tabIndex={-1} className="nav__list-item" onClick={() => redirect("/live/category/")}><button className="hover-target">Live Channels</button></li>
-	        			<li tabIndex={-1} className="nav__list-item" onClick={() => redirect("/movie/")}><button className="hover-target">Movies</button></li>
-	        			<li tabIndex={-1} className="nav__list-item" onClick={() => redirect("/series/")}><button className="hover-target">TV Series</button></li>
-	        			<li tabIndex={-1} className="nav__list-item" onClick={() => redirect("/info/")}><button className="hover-target">account info</button></li>
+						<li tabIndex={-1} className="nav__list-item" onClick={() => redirect("/live/category/")}><button className="hover-target">Canais ao Vivo</button></li>
+	        			<li tabIndex={-1} className="nav__list-item" onClick={() => redirect("/movie/")}><button className="hover-target">Filmes</button></li>
+	        			<li tabIndex={-1} className="nav__list-item" onClick={() => redirect("/series/")}><button className="hover-target">Séries</button></li>
+	        			<li tabIndex={-1} className="nav__list-item" onClick={() => redirect("/info/")}><button className="hover-target">Conta</button></li>
 	        		</ul>
 	        	</div>
 	        </Box>

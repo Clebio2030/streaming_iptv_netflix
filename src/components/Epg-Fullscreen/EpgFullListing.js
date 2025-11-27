@@ -1,6 +1,6 @@
 import styled from "styled-components"
 import {useSelector} from "react-redux"
-import React, {useRef,useEffect} from "react"
+import React, {useRef,useEffect,useCallback} from "react"
 import NavBar from "./NavBar"
 import EpgChannel from "./EpgChannel"
 import TimeBar from "./TimeBar/TimeBar"
@@ -95,14 +95,16 @@ const EpgFullListing = () => {
     
     let activeElement;
     useEffect(() => {
-        playingChannel && (listRef.current.scrollToItem(channelsPlaylist.findIndex(x=>x.stream_id === playingChannel.stream_id), "center"));
-        executeScroll();
-        setTimeout(()=>{
-            let toSelect = activeElement || document.querySelector(".isActive") || document.querySelector(".noActive")
-            toSelect && (toSelect.focus())
-        },50)
-        centerLogo();
-    })
+        if (channelsPlaylist.length > 0) {
+            playingChannel && (listRef.current && listRef.current.scrollToItem(channelsPlaylist.findIndex(x=>x.stream_id === playingChannel.stream_id), "center"));
+            executeScroll();
+            setTimeout(()=>{
+                let toSelect = document.activeElement || document.querySelector(".isActive") || document.querySelector(".noActive")
+                toSelect && (toSelect.focus())
+            },50)
+            centerLogo();
+        }
+    }, [channelsPlaylist, playingChannel, day])
 
     const centerLogo = (event) =>{
         clearTimeout( isScrolling );
@@ -118,18 +120,18 @@ const EpgFullListing = () => {
         scrollRef.current.scroll({left:scrollRef.current.scrollLeft+val,behavior: 'smooth'})
     }
 
-    const close = () =>{
+    const close = useCallback(() =>{
         setTimeout(()=>document.getElementById("selectedCh") ? document.getElementById("selectedCh").focus() : document.querySelector(".channel").focus(),100)
         history.push("/live/category/"+category+"/")
-    }
+    }, [history, category])
 
-    const moveFocus = (event) => {
+    const moveFocus = useCallback((event) => {
         if(event.keyCode === 27 || event.keyCode === 8){
             close();
             return;
         }
 
-        activeElement = document.activeElement;
+        let activeElement = document.activeElement;
         if(event.keyCode === 39 && activeElement.nextSibling) {
             //window.gSTB && (activeElement.parentNode.parentNode.parentNode.parentNode.scrollLeft=activeElement.nextSibling.style.transform.match(/\d{1,}\.{0,}\d{0,}/g)+"rem");
             activeElement.nextSibling.focus();
@@ -174,11 +176,11 @@ const EpgFullListing = () => {
                 }
             }
         }
-    }
+    }, [close])
 
-    const Row = ({ index, style }) => (
+    const Row = useCallback(({ index, style }) => (
         <EpgChannel day={day} Shift={channelsPlaylist[index].shift} chId={channelsPlaylist[index].stream_id} key={index} Name={channelsPlaylist[index].name} Image={channelsPlaylist[index].stream_icon} Epg={channelsPlaylist[index].epg_channel_id} moveFocus={moveFocus} style={style} leftScroll={leftScroll} catchup={channelsPlaylist[index].tv_archive_duration}></EpgChannel>
-      );
+      ), [channelsPlaylist, day, moveFocus, leftScroll]);
     /*
     ORIGINALE:
     {channelsPlaylist.map((x,id)=> (

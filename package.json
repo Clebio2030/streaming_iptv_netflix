@@ -9,6 +9,8 @@
     "@testing-library/user-event": "^7.2.1",
     "axios": "^0.21.1",
     "dateformat": "^4.5.1",
+    "fuse.js": "^7.1.0",
+    "hls.js": "^1.6.15",
     "js-cookie": "^2.2.1",
     "node-pre-gyp": "^0.17.0",
     "qs": "^6.5.2",
@@ -23,8 +25,8 @@
     "styled-components": "^5.2.1"
   },
   "scripts": {
-    "start": "set PORT=3006 && react-scripts start",
-    "build": "set GENERATE_SOURCEMAP=false && react-scripts build",
+    "start": "NODE_OPTIONS=--openssl-legacy-provider PORT=3006 react-scripts start",
+    "build": "NODE_OPTIONS=--openssl-legacy-provider GENERATE_SOURCEMAP=false react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },

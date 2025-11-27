@@ -20,19 +20,27 @@ export function useProvideAuth() {
   const [auth, setAuth] = useState(0);
 
   const signin = (dns, username, password, successFallback, failFallback) => {
-    if(dns)
+    if(dns) {
+      console.log("Setting DNS to:", dns);
       axios.setDns(dns);
+    }
+    
+    const finalDns = axios.getDns();
+    console.log("Final DNS after setDns:", finalDns);
+    console.log("Attempting login with username:", username.trim());
       
     axios.post("player_api.php",{
       username: username.trim(),
       password: password.trim(),
     }).then(result => {
+      console.log("Login response:", result);
       if(result){
         if(result.data)
           result = result.data
         else if(result.response && result.response.data)
           result = result.response.data
       }
+      console.log("Processed result:", result);
       if(result && result.user_info){
         if(result.iptveditor)
           axios.setDns(`${process.env.REACT_APP_IPTVEDITOR_API}webplayer`);
@@ -46,16 +54,20 @@ export function useProvideAuth() {
             setInfo(result.user_info, result.server_info);
             initDb();
             successFallback && (successFallback());
-
           }
         }
       }else if(result.title){
         failFallback && (failFallback(result.title,result.body));
       }else{
+        console.error("Server response missing user_info. Full response:", result);
         failFallback && (failFallback("Server error","Server didn't generated any reply. Please try later #2"));
       }
     }).catch(err => {
-      console.log(err);
+      console.error("Login error:", err);
+      if(err.response) {
+        console.error("Error response data:", err.response.data);
+        console.error("Error response status:", err.response.status);
+      }
       if(err && err.response && err.response.data && err.response.data.user_info && err.response.data.user_info.auth === 0)
         failFallback && (failFallback("No account found","No account found with inserted credentials." + (window.location.host.includes("iptveditor.com") ? "<br/>To login use your IPTVEditor's playlist username and password, not your email." : "")));
       else failFallback && (failFallback("Server error","Server didn't generated any reply. Please try later #1"));

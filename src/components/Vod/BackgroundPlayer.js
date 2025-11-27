@@ -158,14 +158,14 @@ const BackgroundPlayer = ({name, stream_icon, stream_id, category_id, isSeries, 
                                 <div className="col-auto">
                                     <ButtonMain type="button" id="btn-1" className="btn btn-light vod" to={`/movie/category/${category_id}/${stream_id}/play/`}>
                                         <i className="fas fa-play mr-2"></i>
-                                        Play
+                                        Assistir
                                     </ButtonMain>
                                 </div>)
                             }
                             <div className="col-auto">
                                 <ButtonSecond type="button" id="btn-2" className="btn btn-secondary vod" to={`/${isSeries ? "series" : "movie"}/category/${category_id}/${stream_id}/info/`}>
                                     <i className="fas fa-info-circle mr-2"></i>
-                                    More info
+                                    Mais informações
                                 </ButtonSecond>
                             </div>
                         </div>

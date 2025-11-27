@@ -50,7 +50,7 @@ margin-right: 1rem;
 &:hover::after {
     padding-left:0.3rem;
     padding-right:0.3rem;
-    content: 'Select category';
+    content: 'Selecionar Categoria';
 }
 `
 
@@ -72,7 +72,7 @@ margin-right: 1rem;
 &:hover::after {
     padding-left:0.3rem;
     padding-right:0.3rem;
-    content: 'TV Guide';
+    content: 'Guia de TV';
 }
 `
 
@@ -94,7 +94,7 @@ margin-right: 1rem;
 &:hover::after {
     padding-left:0.3rem;
     padding-right:0.3rem;
-    content: 'Search...';
+    content: 'Buscar...';
 }
 `
 
@@ -116,7 +116,7 @@ margin-right: 1rem;
 &:hover::after {
     padding-left:0.3rem;
     padding-right:0.3rem;
-    content: 'Open menu';
+    content: 'Abrir menu';
 }
 `
 
@@ -131,7 +131,17 @@ const NavBar = () => {
         <Nav className="navbar" style={{display : fullScreen ? "none" : ""}}>
             <div className="container-fluid">
                 <Link className="navbar-brand" to="/">
-                    <img src="/img/banner_w.png" alt="" height="20rem" className="d-inline-block align-top"/>
+                    <svg className="d-inline-block align-top" style={{height: "2.5rem", width: "auto"}} viewBox="0 0 300 80" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="logoGradientNav" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" style={{stopColor: "#4facfe", stopOpacity: 1}} />
+                                <stop offset="100%" style={{stopColor: "#00f2fe", stopOpacity: 1}} />
+                            </linearGradient>
+                        </defs>
+                        <text x="150" y="50" fontFamily="Arial, sans-serif" fontSize="42" fontWeight="bold" fill="url(#logoGradientNav)" textAnchor="middle">
+                            Cs Digital Z
+                        </text>
+                    </svg>
                 </Link>
             </div>
             <ContainerButton>

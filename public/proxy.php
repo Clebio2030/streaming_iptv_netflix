@@ -84,7 +84,7 @@ try {
                 'content' => $post_data,
                 'header'  => "Content-Type: application/json\r\n" .
                             "Accept: application/json\r\n" .
-                            "User-Agent: StreamityProxy/1.0\r\n",
+                            "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\r\n",
                 'timeout' => $timeout,
                 'ignore_errors' => false,
                 'follow_location' => 0 // Prevent redirect attacks
@@ -93,13 +93,22 @@ try {
         $context = stream_context_create($options);
         $result = @file_get_contents($url, false, $context);
     } else {
+        // Get Referer from request if available
+        $referer = isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : $url;
+        
         $options = array(
             'http' => array(
                 'method'  => 'GET',
                 'timeout' => $timeout,
                 'ignore_errors' => false,
                 'follow_location' => 0, // Prevent redirect attacks
-                'header'  => "User-Agent: StreamityProxy/1.0\r\n"
+                'header'  => "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\r\n" .
+                            "Referer: " . $referer . "\r\n" .
+                            "Accept: */*\r\n" .
+                            "Accept-Language: pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7\r\n" .
+                            "Accept-Encoding: identity\r\n" .
+                            "Connection: keep-alive\r\n" .
+                            "Cache-Control: no-cache\r\n"
             )
         );
         $context = stream_context_create($options);
@@ -111,15 +120,24 @@ try {
         die('Failed to fetch content');
     }
     
-    // Set appropriate content type if available
+    // Set appropriate headers from response
     if (isset($http_response_header)) {
+        $headers_to_forward = ['Content-Type', 'Content-Length', 'Accept-Ranges', 'Content-Range'];
         foreach ($http_response_header as $header) {
-            if (stripos($header, 'Content-Type:') === 0) {
-                header($header);
-                break;
+            foreach ($headers_to_forward as $header_name) {
+                if (stripos($header, $header_name . ':') === 0) {
+                    header($header);
+                    break;
+                }
             }
         }
     }
+    
+    // Enable CORS for video streaming
+    header('Access-Control-Allow-Origin: *');
+    header('Access-Control-Allow-Methods: GET, HEAD, OPTIONS');
+    header('Access-Control-Allow-Headers: Range, Content-Range, Content-Type');
+    header('Access-Control-Expose-Headers: Content-Range, Content-Length');
     
     echo $result;
     

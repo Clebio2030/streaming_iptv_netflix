@@ -161,7 +161,7 @@ const PopupHover = ({name,stream_icon, stream_id, stream_url, category_id, style
                         </div>,
                         
                         <div className="col text-right pr-5">
-                            <LinkBtn type="button" to={{
+                            <LinkBtn type="button" title="Mais informações" to={{
                                 pathname: `/${isSeries ? "series" : "movie"}/category/${category_id}/${stream_id}/info/`,
                                 search: window.location.search,
                         }}>

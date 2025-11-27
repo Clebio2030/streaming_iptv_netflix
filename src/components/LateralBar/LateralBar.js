@@ -43,7 +43,7 @@ const LateralBar = () => {
         			<ul className="netflix-list">
                     <li>
                         <button className="lateral-focus" onClick={()=>{!location.pathname.includes("live") && (history.replace("/live/"))}}>
-                        <i className="fas fa-tv mr-1"></i>Live Channels
+                        <i className="fas fa-tv mr-1"></i>Canais ao Vivo
                         </button>
                     </li>
                     {location.pathname.includes("live") && (
@@ -52,19 +52,19 @@ const LateralBar = () => {
                             <li>
                                 <button className="lateral-focus" onClick={()=>history.replace(location.pathname.replace("menu",location.pathname.replace("menu","search")))}>
                                 <i className="fas fa-search mr-2"></i>
-                                Search
+                                Buscar
                                 </button>
                             </li>
                             <li>
                                 <button className="lateral-focus" onClick={()=>history.replace(location.pathname.replace("menu","tvguide"))}>
                                 <i className="fas fa-tv mr-2"></i>
-                                TV Guide
+                                Guia de TV
                                 </button>
                             </li>
                             <li>
                                 <button className="lateral-focus" onClick={()=>history.replace("/live/category/")}>
                                 <i className="fas fa-grip-lines mr-2"></i>
-                                Select category
+                                Selecionar Categoria
                                 </button>
                             </li>
         				</ul>
@@ -73,7 +73,7 @@ const LateralBar = () => {
 
                     <li>
                         <button className="lateral-focus" onClick={()=>{!location.pathname.includes("movie") && (history.replace("/movie/"))}}>
-                        <i className="fas fa-film mr-1"></i>Movies
+                        <i className="fas fa-film mr-1"></i>Filmes
                         </button>
                     </li>
                     {location.pathname.includes("movie") && (
@@ -82,13 +82,13 @@ const LateralBar = () => {
                             <li>
                                 <button className="lateral-focus" onClick={()=>history.replace(location.pathname.replace("menu","search"))}>
                                 <i className="fas fa-search mr-2"></i>
-                                Search
+                                Buscar
                                 </button>
                             </li>
                             <li>
                                 <button className="lateral-focus" onClick={()=>history.replace("/movie/category/")}>
                                 <i className="fas fa-grip-lines mr-2"></i>
-                                Select category
+                                Selecionar Categoria
                                 </button>
                             </li>
         				</ul>
@@ -98,7 +98,7 @@ const LateralBar = () => {
                     <li>
                         <button className="lateral-focus" onClick={()=>!location.pathname.includes("series") && history.replace("/series/")}>
                         <i className="fas fa-video mr-2"></i>
-                        TV Series
+                        Séries
                         </button>
                     </li>
                     {location.pathname.includes("series") && (
@@ -107,13 +107,13 @@ const LateralBar = () => {
                             <li>
                                 <button className="lateral-focus" onClick={()=>history.replace(location.pathname.replace("menu","search"))}>
                                 <i className="fas fa-search mr-2"></i>
-                                Search
+                                Buscar
                                 </button>
                             </li>
                             <li>
                                 <button className="lateral-focus" onClick={()=>history.replace(location.pathname.replace("menu","/series/category/"))}>
                                 <i className="fas fa-grip-lines mr-2"></i>
-                                Select category
+                                Selecionar Categoria
                                 </button>
                             </li>
         				</ul>
@@ -121,7 +121,7 @@ const LateralBar = () => {
                     <li>
                         <button className="lateral-focus" onClick={()=>history.replace("/info/")}>
                         <i className="fas fa-user-alt mr-2"></i>
-                        Account info
+                        Conta
                         </button>
                     </li>
         			</ul>

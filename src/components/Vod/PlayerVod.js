@@ -49,6 +49,10 @@ const PlayerVod = () => {
     }
 
 
+    if (!stream || !url) {
+        return <Container><div>Loading...</div></Container>;
+    }
+
     return (
         <Container>
             <ReactNetflixPlayer
